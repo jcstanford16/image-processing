@@ -1,0 +1,9 @@
+# Java & Gradle ignores
+.gradle/
+build/
+app/build
+bin/
+
+# Python ignores
+venv/
+__pycache__/
