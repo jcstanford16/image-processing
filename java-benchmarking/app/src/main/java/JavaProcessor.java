@@ -17,33 +17,62 @@ public class JavaProcessor {
     /**
      * Changes image from color to grayscale
      * 
-     * @param inputImage Color image to be processed
-     * @param outputImage Storage space for processed image
+     * @param colorImage Color image to be processed
      * @param numRuns Number of times to process the image
-     * @return The output image
+     * @param imageNum  Image number to help format output
+     * @param outputImageName Name to save grayscale image as
      */
-    public static GrayU8 colorToGray(Planar<GrayU8> inputImage, GrayU8 outputImage, int numRuns) {
-        
+    public static void ColorToGray(Planar<GrayU8> colorImage, int numRuns, int imageNum, String outputImageName) {
+        // Initiate variables to store start and end times
+        long startTime;
+        long endTime;
+        double totalTime;
+        double unitTime;
+
+        // Declare storage space for grayscale image
+        var grayImage = new GrayU8(colorImage.width, colorImage.height);
+
+        // Record start time, convert image to grayscale, and record end time
+        startTime = System.nanoTime();
         // Iterate for numRuns, to get a better average time
         for (int i = 0; i < numRuns; i++) {
             // Change image from RGB to grayscale,storing result in outputImage
-            ColorRgb.rgbToGray_Weighted(inputImage, outputImage);
+            ColorRgb.rgbToGray_Weighted(colorImage, grayImage);
         }
+        endTime = System.nanoTime();
 
-        // Return the grayscale image
-        return outputImage;
+        // Determine total time in seconds
+        totalTime = (endTime - startTime)*1e-9;
+        unitTime = (totalTime / numRuns)*1000;
+
+        // Display total time
+        System.out.printf("Colored image # %d has been transformed to grayscale.\nTime for process: %.2f milliseconds.\n", imageNum, unitTime);
+
+        // Save grayscale image
+        UtilImageIO.saveImage(grayImage, outputImageName);
     }
 
     public static void main(String[] args) {
-        // Take in images
-        BufferedImage buffered = UtilImageIO.loadImageNotNull("image1");
+        // Take in images & convert into BoofCV usable format
+        BufferedImage buffered = UtilImageIO.loadImageNotNull("../image1.jpg");
         var inputImage1 = ConvertBufferedImage.convertFrom(buffered, true, ImageType.pl(3 ,GrayU8.class));
 
-        buffered = UtilImageIO.loadImageNotNull("image2");
+        buffered = UtilImageIO.loadImageNotNull("../image2.png");
         var inputImage2 = ConvertBufferedImage.convertFrom(buffered, true, ImageType.pl(3 ,GrayU8.class));
 
-        buffered = UtilImageIO.loadImageNotNull("image3");
+        buffered = UtilImageIO.loadImageNotNull("../image3.jpg");
         var inputImage3 = ConvertBufferedImage.convertFrom(buffered, true, ImageType.pl(3 ,GrayU8.class));
+
+        // Decide the number of runs for each test to get a better average time
+        int numRuns = 2000;
+
+        // Color to Grayscale for all images, cleaning up after each one
+        JavaProcessor.ColorToGray(inputImage1, numRuns, 1, "image1_grayscale.png");
+        System.gc();
+        JavaProcessor.ColorToGray(inputImage2, numRuns, 2, "image2_grayscale.png");
+        System.gc();
+        JavaProcessor.ColorToGray(inputImage3, numRuns, 3, "image3_grayscale.png");
+        System.gc();
     }
     
 }
