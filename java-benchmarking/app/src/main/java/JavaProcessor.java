@@ -1,3 +1,4 @@
+import boofcv.abst.distort.FDistort;
 import boofcv.alg.color.ColorRgb;
 import boofcv.alg.filter.blur.GBlurImageOps;
 import boofcv.io.image.ConvertBufferedImage;
@@ -37,7 +38,7 @@ public class JavaProcessor {
         startTime = System.nanoTime();
         // Iterate for numRuns, to get a better average time
         for (int i = 0; i < numRuns; i++) {
-            // Change image from RGB to grayscale,storing result in outputImage
+            // Change image from RGB to grayscale,storing result in grayImage
             ColorRgb.rgbToGray_Weighted(colorImage, grayImage);
         }
         endTime = System.nanoTime();
@@ -47,7 +48,7 @@ public class JavaProcessor {
         unitTime = (totalTime / numRuns)*1000;
 
         // Display total time
-        System.out.printf("Colored image # %d has been transformed to grayscale.\nTime for process: %.2f milliseconds.\n", imageNum, unitTime);
+        System.out.printf("Colored image # %d has been transformed to grayscale.\nTime to process: %.2f milliseconds.\n", imageNum, unitTime);
 
         // Save grayscale image
         UtilImageIO.saveImage(grayImage, outputImageName);
@@ -71,11 +72,11 @@ public class JavaProcessor {
         // Declare storage space for blurred image
         Planar<GrayU8> blurredImage = inputImage.createSameShape();
 
-        // Record start time, convert image to grayscale, and record end time
+        // Record start time, blur image, and record end time
         startTime = System.nanoTime();
         // Iterate for numRuns, to get a better average time
         for (int i = 0; i < numRuns; i++) {
-            // Blur the image using a gaussian filter with sigma = 3.0, storing result in outputImage
+            // Blur the image using a gaussian filter with sigma = 3.0, storing result in blurredImage
             blurredImage = GBlurImageOps.gaussian(inputImage, blurredImage, 3.0, 0, null);
         }
         endTime = System.nanoTime();
@@ -85,12 +86,49 @@ public class JavaProcessor {
         unitTime = (totalTime / numRuns)*1000;
 
         // Display total time
-        System.out.printf("Image # %d has been blurred.\nTime for process: %.2f milliseconds.\n", imageNum, unitTime);
+        System.out.printf("Image # %d has been blurred.\nTime to process: %.2f milliseconds.\n", imageNum, unitTime);
 
         // Save blurred image
         UtilImageIO.saveImage(blurredImage, outputImageName);
     }
 
+    /**
+     * Rotates an image upside down (180 degrees)
+     * 
+     * @param inputImage Image to be rotated
+     * @param numRuns Number of runs for rotation to run
+     * @param imageNum Number of the image
+     * @param outputImageName Name of rotated image
+     */
+    public static void rotate(Planar<GrayU8> inputImage, int numRuns, int imageNum, String outputImageName) {
+         // Initiate variables to store start and end times
+        long startTime;
+        long endTime;
+        double totalTime;
+        double unitTime;
+
+        // Declare storage space for rotated image
+        Planar<GrayU8> rotatedImage = inputImage.createSameShape();
+
+        // Record start time, rotate image, and record end time
+        startTime = System.nanoTime();
+        // Iterate for numRuns, to get a better average time
+        for (int i = 0; i < numRuns; i++) {
+            // Rotate image 180 degrees, storing result in rotatedImage
+            new FDistort(inputImage, rotatedImage).rotate(Math.PI);
+        }
+        endTime = System.nanoTime();
+
+        // Determine total time in seconds
+        totalTime = (endTime - startTime)*1e-9;
+        unitTime = (totalTime / numRuns)*1000;
+
+        // Display total time
+        System.out.printf("Image # %d has been rotated.\nTime to process: %.2f milliseconds.\n", imageNum, unitTime);
+
+        // Save blurred image
+        UtilImageIO.saveImage(rotatedImage, outputImageName);
+    }
     public static void main(String[] args) {
         // Take in images & convert into BoofCV usable format
         BufferedImage buffered = UtilImageIO.loadImageNotNull("image1.jpg");
@@ -120,6 +158,8 @@ public class JavaProcessor {
         System.gc();
         JavaProcessor.blur(inputImage3, numRuns, 3, "image3_blurred.png");
         System.gc();
+
+        // 
     }
     
 }
