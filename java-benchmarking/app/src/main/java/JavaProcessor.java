@@ -1,4 +1,5 @@
 import boofcv.alg.color.ColorRgb;
+import boofcv.alg.filter.blur.GBlurImageOps;
 import boofcv.io.image.ConvertBufferedImage;
 import boofcv.io.image.UtilImageIO;
 import boofcv.struct.image.GrayU8;
@@ -22,7 +23,7 @@ public class JavaProcessor {
      * @param imageNum  Image number to help format output
      * @param outputImageName Name to save grayscale image as
      */
-    public static void ColorToGray(Planar<GrayU8> colorImage, int numRuns, int imageNum, String outputImageName) {
+    public static void colorToGray(Planar<GrayU8> colorImage, int numRuns, int imageNum, String outputImageName) {
         // Initiate variables to store start and end times
         long startTime;
         long endTime;
@@ -52,6 +53,36 @@ public class JavaProcessor {
         UtilImageIO.saveImage(grayImage, outputImageName);
     }
 
+    public static void blur(Planar<GrayU8> inputImage, int numRuns, int imageNum, String outputImageName) {
+        // Initiate variables to store start and end times
+        long startTime;
+        long endTime;
+        double totalTime;
+        double unitTime;
+
+        // Declare storage space for blurred image
+        Planar<GrayU8> blurredImage = inputImage.createSameShape();
+
+        // Record start time, convert image to grayscale, and record end time
+        startTime = System.nanoTime();
+        // Iterate for numRuns, to get a better average time
+        for (int i = 0; i < numRuns; i++) {
+            // Blur the image using a gaussian filter with sigma = 3.0, storing result in outputImage
+            blurredImage = GBlurImageOps.gaussian(inputImage, blurredImage, 3.0, 0, null);
+        }
+        endTime = System.nanoTime();
+
+        // Determine total time in seconds
+        totalTime = (endTime - startTime)*1e-9;
+        unitTime = (totalTime / numRuns)*1000;
+
+        // Display total time
+        System.out.printf("Image # %d has been blurred.\nTime for process: %.2f milliseconds.\n", imageNum, unitTime);
+
+        // Save blurred image
+        UtilImageIO.saveImage(blurredImage, outputImageName);
+    }
+
     public static void main(String[] args) {
         // Take in images & convert into BoofCV usable format
         BufferedImage buffered = UtilImageIO.loadImageNotNull("../image1.jpg");
@@ -67,11 +98,19 @@ public class JavaProcessor {
         int numRuns = 2000;
 
         // Color to Grayscale for all images, cleaning up after each one
-        JavaProcessor.ColorToGray(inputImage1, numRuns, 1, "image1_grayscale.png");
+        JavaProcessor.colorToGray(inputImage1, numRuns, 1, "image1_grayscale.png");
         System.gc();
-        JavaProcessor.ColorToGray(inputImage2, numRuns, 2, "image2_grayscale.png");
+        JavaProcessor.colorToGray(inputImage2, numRuns, 2, "image2_grayscale.png");
         System.gc();
-        JavaProcessor.ColorToGray(inputImage3, numRuns, 3, "image3_grayscale.png");
+        JavaProcessor.colorToGray(inputImage3, numRuns, 3, "image3_grayscale.png");
+        System.gc();
+
+        // Blur the images, cleaning up after each one
+        JavaProcessor.blur(inputImage1, numRuns, 1, "image1_blurred.png");
+        System.gc();
+        JavaProcessor.blur(inputImage2, numRuns, 2, "image2_blurred.png");
+        System.gc();
+        JavaProcessor.blur(inputImage3, numRuns, 3, "image3_blurred.png");
         System.gc();
     }
     
