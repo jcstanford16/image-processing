@@ -85,13 +85,13 @@ public class JavaProcessor {
 
     public static void main(String[] args) {
         // Take in images & convert into BoofCV usable format
-        BufferedImage buffered = UtilImageIO.loadImageNotNull("../image1.jpg");
+        BufferedImage buffered = UtilImageIO.loadImageNotNull("image1.jpg");
         var inputImage1 = ConvertBufferedImage.convertFrom(buffered, true, ImageType.pl(3 ,GrayU8.class));
 
-        buffered = UtilImageIO.loadImageNotNull("../image2.png");
+        buffered = UtilImageIO.loadImageNotNull("image2.png");
         var inputImage2 = ConvertBufferedImage.convertFrom(buffered, true, ImageType.pl(3 ,GrayU8.class));
 
-        buffered = UtilImageIO.loadImageNotNull("../image3.jpg");
+        buffered = UtilImageIO.loadImageNotNull("image3.jpg");
         var inputImage3 = ConvertBufferedImage.convertFrom(buffered, true, ImageType.pl(3 ,GrayU8.class));
 
         // Decide the number of runs for each test to get a better average time
