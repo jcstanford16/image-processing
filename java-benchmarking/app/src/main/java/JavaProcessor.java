@@ -53,6 +53,14 @@ public class JavaProcessor {
         UtilImageIO.saveImage(grayImage, outputImageName);
     }
 
+    /**
+     * Blurs an image using a Gaussian Filter
+     * 
+     * @param inputImage Image to be blurred
+     * @param numRuns Number of times to run the test
+     * @param imageNum Image number
+     * @param outputImageName Name of the image produced
+     */
     public static void blur(Planar<GrayU8> inputImage, int numRuns, int imageNum, String outputImageName) {
         // Initiate variables to store start and end times
         long startTime;
