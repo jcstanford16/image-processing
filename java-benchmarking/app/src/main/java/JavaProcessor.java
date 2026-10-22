@@ -142,7 +142,7 @@ public class JavaProcessor {
         var inputImage3 = ConvertBufferedImage.convertFrom(buffered, true, ImageType.pl(3 ,GrayU8.class));
 
         // Decide the number of runs for each test to get a better average time
-        int numRuns = 2000;
+        int numRuns = 10;
 
         // Determine device program's running on to format outputs
         String device = System.getProperty("os.arch");
