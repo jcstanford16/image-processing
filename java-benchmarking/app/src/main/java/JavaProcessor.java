@@ -115,7 +115,7 @@ public class JavaProcessor {
         // Iterate for numRuns, to get a better average time
         for (int i = 0; i < numRuns; i++) {
             // Rotate image 180 degrees, storing result in rotatedImage
-            new FDistort(inputImage, rotatedImage).rotate(Math.PI);
+            new FDistort(inputImage, rotatedImage).rotate(Math.PI).apply();
         }
         endTime = System.nanoTime();
 
@@ -143,7 +143,7 @@ public class JavaProcessor {
         // Decide the number of runs for each test to get a better average time
         int numRuns = 2000;
 
-        // Color to Grayscale for all images, cleaning up after each one
+        /* // Color to Grayscale for all images, cleaning up after each one
         JavaProcessor.colorToGray(inputImage1, numRuns, 1, "image1_grayscale.png");
         System.gc();
         JavaProcessor.colorToGray(inputImage2, numRuns, 2, "image2_grayscale.png");
@@ -157,9 +157,14 @@ public class JavaProcessor {
         JavaProcessor.blur(inputImage2, numRuns, 2, "image2_blurred.png");
         System.gc();
         JavaProcessor.blur(inputImage3, numRuns, 3, "image3_blurred.png");
-        System.gc();
+        System.gc(); */
 
-        // 
+        // Rotate images 180 degrees
+        JavaProcessor.rotate(inputImage1, numRuns, 1, "image1_rotated.png");
+        System.gc();
+        JavaProcessor.rotate(inputImage2, numRuns, 2, "image2_rotated.png");
+        System.gc();
+        JavaProcessor.rotate(inputImage3, numRuns, 3, "image3_rotated.png");
     }
     
 }
