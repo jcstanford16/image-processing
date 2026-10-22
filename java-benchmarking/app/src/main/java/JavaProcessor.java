@@ -7,6 +7,7 @@ import boofcv.struct.image.GrayU8;
 import boofcv.struct.image.ImageType;
 import boofcv.struct.image.Planar;
 import java.awt.image.BufferedImage;
+import java.util.Properties;
 
 /**
  * 
@@ -143,28 +144,38 @@ public class JavaProcessor {
         // Decide the number of runs for each test to get a better average time
         int numRuns = 2000;
 
-        /* // Color to Grayscale for all images, cleaning up after each one
-        JavaProcessor.colorToGray(inputImage1, numRuns, 1, "image1_grayscale.png");
+        // Determine device program's running on to format outputs
+        String device = System.getProperty("os.arch");
+        String label;
+        if (device.equals("amd64")) {
+            label = "-laptop";
+        }
+        else {
+            label = "-pi";
+        }
+
+        // Color to Grayscale for all images, cleaning up after each one
+        JavaProcessor.colorToGray(inputImage1, numRuns, 1, "image1_grayscale" + label + ".png");
         System.gc();
-        JavaProcessor.colorToGray(inputImage2, numRuns, 2, "image2_grayscale.png");
+        JavaProcessor.colorToGray(inputImage2, numRuns, 2, "image2_grayscale" + label + ".png");
         System.gc();
-        JavaProcessor.colorToGray(inputImage3, numRuns, 3, "image3_grayscale.png");
+        JavaProcessor.colorToGray(inputImage3, numRuns, 3, "image3_grayscale" + label + ".png");
         System.gc();
 
         // Blur the images, cleaning up after each one
-        JavaProcessor.blur(inputImage1, numRuns, 1, "image1_blurred.png");
+        JavaProcessor.blur(inputImage1, numRuns, 1, "image1_blurred" + label + ".png");
         System.gc();
-        JavaProcessor.blur(inputImage2, numRuns, 2, "image2_blurred.png");
+        JavaProcessor.blur(inputImage2, numRuns, 2, "image2_blurred" + label + ".png");
         System.gc();
-        JavaProcessor.blur(inputImage3, numRuns, 3, "image3_blurred.png");
-        System.gc(); */
+        JavaProcessor.blur(inputImage3, numRuns, 3, "image3_blurred" + label + ".png");
+        System.gc();
 
         // Rotate images 180 degrees
-        JavaProcessor.rotate(inputImage1, numRuns, 1, "image1_rotated.png");
+        JavaProcessor.rotate(inputImage1, numRuns, 1, "image1_rotated" + label + ".png");
         System.gc();
-        JavaProcessor.rotate(inputImage2, numRuns, 2, "image2_rotated.png");
+        JavaProcessor.rotate(inputImage2, numRuns, 2, "image2_rotated" + label + ".png");
         System.gc();
-        JavaProcessor.rotate(inputImage3, numRuns, 3, "image3_rotated.png");
+        JavaProcessor.rotate(inputImage3, numRuns, 3, "image3_rotated" + label + ".png");
     }
     
 }
