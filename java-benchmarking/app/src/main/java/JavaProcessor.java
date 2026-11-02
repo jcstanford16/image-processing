@@ -7,7 +7,6 @@ import boofcv.struct.image.GrayU8;
 import boofcv.struct.image.ImageType;
 import boofcv.struct.image.Planar;
 import java.awt.image.BufferedImage;
-import java.util.Properties;
 
 /**
  * 
@@ -34,6 +33,12 @@ public class JavaProcessor {
 
         // Declare storage space for grayscale image
         var grayImage = new GrayU8(colorImage.width, colorImage.height);
+
+        // Do warm-up runs
+        for (int i = 0; i < 15; i++) {
+            // Change image from RGB to grayscale,storing result in grayImage
+            ColorRgb.rgbToGray_Weighted(colorImage, grayImage);
+        }
 
         // Record start time, convert image to grayscale, and record end time
         startTime = System.nanoTime();
@@ -73,6 +78,12 @@ public class JavaProcessor {
         // Declare storage space for blurred image
         Planar<GrayU8> blurredImage = inputImage.createSameShape();
 
+        // Do warm-up runs
+        for (int i = 0; i < 15; i++) {
+            // Blur the image using a gaussian filter with sigma = 3.0, storing result in blurredImage
+            blurredImage = GBlurImageOps.gaussian(inputImage, blurredImage, 3.0, 0, null);
+        }
+
         // Record start time, blur image, and record end time
         startTime = System.nanoTime();
         // Iterate for numRuns, to get a better average time
@@ -102,7 +113,7 @@ public class JavaProcessor {
      * @param outputImageName Name of rotated image
      */
     public static void rotate(Planar<GrayU8> inputImage, int numRuns, int imageNum, String outputImageName) {
-         // Initiate variables to store start and end times
+        // Initiate variables to store start and end times
         long startTime;
         long endTime;
         double totalTime;
@@ -110,6 +121,12 @@ public class JavaProcessor {
 
         // Declare storage space for rotated image
         Planar<GrayU8> rotatedImage = inputImage.createSameShape();
+
+        // Do warm up runs
+        for (int i = 0; i < 15; i++) {
+            // Rotate image 180 degrees, storing result in rotatedImage
+            new FDistort(inputImage, rotatedImage).rotate(Math.PI).apply();
+        }
 
         // Record start time, rotate image, and record end time
         startTime = System.nanoTime();
@@ -130,6 +147,51 @@ public class JavaProcessor {
         // Save blurred image
         UtilImageIO.saveImage(rotatedImage, outputImageName);
     }
+    
+    /**
+     * Resizes an image by a factor of 1/2
+     * 
+     * @param inputImage Image to be resized
+     * @param numRuns Number of times each image is resized
+     * @param imageNum Number of the image
+     * @param outputImageName Name of the resized image
+     */
+    public static void resize(Planar<GrayU8> inputImage, int numRuns, int imageNum, String outputImageName) {
+        // Initiate variables to store start and end times
+        long startTime;
+        long endTime;
+        double totalTime;
+        double unitTime;
+
+        // Declare storage space for shrunk image
+        Planar<GrayU8> resizedImage = inputImage.createNew(inputImage.width / 2, inputImage.height / 2);
+
+        // Do warm up runs
+        for (int i = 0; i < 15; i++) {
+            // Resize the image, storing result in resizedImage
+            new FDistort(inputImage, resizedImage).scaleExt().apply();
+        }
+
+        // Record start time, shrink image, and record end time
+        startTime = System.nanoTime();
+        // Iterate for numRuns, to get a better average time
+        for (int i = 0; i < numRuns; i++) {
+            // Resize the image, storing result in resizedImage
+            new FDistort(inputImage, resizedImage).scaleExt().apply();
+        }
+        endTime = System.nanoTime();
+
+        // Determine total time in seconds
+        totalTime = (endTime - startTime)*1e-9;
+        unitTime = (totalTime / numRuns)*1000;
+
+        // Display total time
+        System.out.printf("Image # %d has been resized.\nTime to process: %.2f milliseconds.\n", imageNum, unitTime);
+
+        // Save blurred image
+        UtilImageIO.saveImage(resizedImage, outputImageName);  
+    }
+
     public static void main(String[] args) {
         // Take in images & convert into BoofCV usable format
         BufferedImage buffered = UtilImageIO.loadImageNotNull("image1.jpg");
@@ -142,7 +204,7 @@ public class JavaProcessor {
         var inputImage3 = ConvertBufferedImage.convertFrom(buffered, true, ImageType.pl(3 ,GrayU8.class));
 
         // Decide the number of runs for each test to get a better average time
-        int numRuns = 10;
+        int numRuns = 50;
 
         // Determine device program's running on to format outputs
         String device = System.getProperty("os.arch");
@@ -176,6 +238,15 @@ public class JavaProcessor {
         JavaProcessor.rotate(inputImage2, numRuns, 2, "image2_rotated" + label + ".png");
         System.gc();
         JavaProcessor.rotate(inputImage3, numRuns, 3, "image3_rotated" + label + ".png");
+        System.gc();
+
+        // Scale images by a factor of 1/2
+        JavaProcessor.resize(inputImage1, numRuns, 1, "image1_resized" + label + ".png");
+        System.gc();
+        JavaProcessor.resize(inputImage2, numRuns, 2, "image2_resized" + label + ".png");
+        System.gc();
+        JavaProcessor.resize(inputImage3, numRuns, 3, "image3_resized" + label + ".png");
+        System.gc();
     }
     
 }
