@@ -193,7 +193,14 @@ public class JavaProcessor {
         UtilImageIO.saveImage(resizedImage, outputImageName);  
     }
 
-
+    /**
+     * Horizontally flips an image
+     * 
+     * @param inputImage Image to be flipped
+     * @param numRuns Number of times for transformation to run. numRuns + number of test runs (15) must be odd
+     * @param imageNum Image number
+     * @param outputImageName Name for output image
+     */
     public static void flip(Planar<GrayU8> inputImage, int numRuns, int imageNum, String outputImageName) {
         // Initiate variables to store start and end times
         long startTime;
