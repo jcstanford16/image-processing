@@ -1,6 +1,7 @@
 import boofcv.abst.distort.FDistort;
 import boofcv.alg.color.ColorRgb;
 import boofcv.alg.filter.blur.GBlurImageOps;
+import boofcv.alg.misc.ImageMiscOps;
 import boofcv.io.image.ConvertBufferedImage;
 import boofcv.io.image.UtilImageIO;
 import boofcv.struct.image.GrayU8;
@@ -192,6 +193,47 @@ public class JavaProcessor {
         UtilImageIO.saveImage(resizedImage, outputImageName);  
     }
 
+
+    public static void flip(Planar<GrayU8> inputImage, int numRuns, int imageNum, String outputImageName) {
+        // Initiate variables to store start and end times
+        long startTime;
+        long endTime;
+        double totalTime;
+        double unitTime;
+
+        // Declare storage space for flipped image
+        Planar<GrayU8> flippedImage = inputImage.clone();
+
+        // Do warm up runs
+        for (int i = 0; i < 15; i++) {
+            // Flip the image band by band, storing result in flippedImage
+            for (int band = 0; band < flippedImage.getNumBands(); band++) {
+                ImageMiscOps.flipHorizontal(flippedImage.getBand(band));
+            }
+        }
+
+        // Record start time, flip image, and record end time
+        startTime = System.nanoTime();
+        // Iterate for numRuns, to get a better average time
+        for (int i = 0; i < numRuns; i++) {
+            // Flip the image band by band, storing result in flippedImage
+            for (int band = 0; band < flippedImage.getNumBands(); band++) {
+                ImageMiscOps.flipHorizontal(flippedImage.getBand(band));
+            }
+        }
+        endTime = System.nanoTime();
+
+        // Determine total time in seconds
+        totalTime = (endTime - startTime)*1e-9;
+        unitTime = (totalTime / numRuns)*1000;
+
+        // Display total time
+        System.out.printf("Image # %d has been flipped.\nTime to process: %.2f milliseconds.\n", imageNum, unitTime);
+
+        // Save blurred image
+        UtilImageIO.saveImage(flippedImage, outputImageName);
+    }
+
     public static void main(String[] args) {
         // Take in images & convert into BoofCV usable format
         BufferedImage buffered = UtilImageIO.loadImageNotNull("image1.jpg");
@@ -223,6 +265,7 @@ public class JavaProcessor {
         System.gc();
         JavaProcessor.colorToGray(inputImage3, numRuns, 3, "image3_grayscale" + label + ".png");
         System.gc();
+        System.out.println();
 
         // Blur the images, cleaning up after each one
         JavaProcessor.blur(inputImage1, numRuns, 1, "image1_blurred" + label + ".png");
@@ -231,6 +274,7 @@ public class JavaProcessor {
         System.gc();
         JavaProcessor.blur(inputImage3, numRuns, 3, "image3_blurred" + label + ".png");
         System.gc();
+        System.out.println();
 
         // Rotate images 180 degrees
         JavaProcessor.rotate(inputImage1, numRuns, 1, "image1_rotated" + label + ".png");
@@ -239,6 +283,7 @@ public class JavaProcessor {
         System.gc();
         JavaProcessor.rotate(inputImage3, numRuns, 3, "image3_rotated" + label + ".png");
         System.gc();
+        System.out.println();
 
         // Scale images by a factor of 1/2
         JavaProcessor.resize(inputImage1, numRuns, 1, "image1_resized" + label + ".png");
@@ -246,6 +291,15 @@ public class JavaProcessor {
         JavaProcessor.resize(inputImage2, numRuns, 2, "image2_resized" + label + ".png");
         System.gc();
         JavaProcessor.resize(inputImage3, numRuns, 3, "image3_resized" + label + ".png");
+        System.gc();
+        System.out.println();
+
+        // Flip images horizontally
+        JavaProcessor.flip(inputImage1, numRuns, 1, "image1_flipped" + label + ".png");
+        System.gc();
+        JavaProcessor.flip(inputImage2, numRuns, 2, "image2_flipped" + label + ".png");
+        System.gc();
+        JavaProcessor.flip(inputImage3, numRuns, 3, "image3_flipped" + label + ".png");
         System.gc();
     }
     
