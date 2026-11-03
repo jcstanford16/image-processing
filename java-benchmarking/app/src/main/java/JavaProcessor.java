@@ -10,7 +10,7 @@ import boofcv.struct.image.Planar;
 import java.awt.image.BufferedImage;
 
 /**
- * 
+ * Tests five different image processing transformations, calculating the speed of each one
  * 
  * @author Cole Stanford (jcs0263@auburn.edu)
  */
