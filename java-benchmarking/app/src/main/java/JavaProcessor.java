@@ -55,7 +55,7 @@ public class JavaProcessor {
         unitTime = (totalTime / numRuns)*1000;
 
         // Display total time
-        System.out.printf("Colored image # %d has been transformed to grayscale.\nTime to process: %.2f milliseconds.\n", imageNum, unitTime);
+        System.out.printf("Image # %d has been transformed to grayscale.\nTime to process: %.2f milliseconds.\n", imageNum, unitTime);
 
         // Save grayscale image
         UtilImageIO.saveImage(grayImage, outputImageName);
@@ -266,48 +266,60 @@ public class JavaProcessor {
         }
 
         // Color to Grayscale for all images, cleaning up after each one
+        System.out.println("--------------------------------------------");
         JavaProcessor.colorToGray(inputImage1, numRuns, 1, "image1_grayscale" + label + ".png");
         System.gc();
+        System.out.println();
         JavaProcessor.colorToGray(inputImage2, numRuns, 2, "image2_grayscale" + label + ".png");
         System.gc();
+        System.out.println();
         JavaProcessor.colorToGray(inputImage3, numRuns, 3, "image3_grayscale" + label + ".png");
         System.gc();
-        System.out.println();
+        System.out.println("--------------------------------------------");
 
         // Blur the images, cleaning up after each one
         JavaProcessor.blur(inputImage1, numRuns, 1, "image1_blurred" + label + ".png");
         System.gc();
+        System.out.println();
         JavaProcessor.blur(inputImage2, numRuns, 2, "image2_blurred" + label + ".png");
         System.gc();
+        System.out.println();
         JavaProcessor.blur(inputImage3, numRuns, 3, "image3_blurred" + label + ".png");
         System.gc();
-        System.out.println();
+        System.out.println("--------------------------------------------");
 
         // Rotate images 180 degrees
         JavaProcessor.rotate(inputImage1, numRuns, 1, "image1_rotated" + label + ".png");
         System.gc();
+        System.out.println();
         JavaProcessor.rotate(inputImage2, numRuns, 2, "image2_rotated" + label + ".png");
         System.gc();
+        System.out.println();
         JavaProcessor.rotate(inputImage3, numRuns, 3, "image3_rotated" + label + ".png");
         System.gc();
-        System.out.println();
+        System.out.println("--------------------------------------------");
 
         // Scale images by a factor of 1/2
         JavaProcessor.resize(inputImage1, numRuns, 1, "image1_resized" + label + ".png");
         System.gc();
+        System.out.println();
         JavaProcessor.resize(inputImage2, numRuns, 2, "image2_resized" + label + ".png");
         System.gc();
+        System.out.println();
         JavaProcessor.resize(inputImage3, numRuns, 3, "image3_resized" + label + ".png");
         System.gc();
-        System.out.println();
+        System.out.println("--------------------------------------------");
 
         // Flip images horizontally
         JavaProcessor.flip(inputImage1, numRuns, 1, "image1_flipped" + label + ".png");
         System.gc();
+        System.out.println();
         JavaProcessor.flip(inputImage2, numRuns, 2, "image2_flipped" + label + ".png");
         System.gc();
+        System.out.println();
         JavaProcessor.flip(inputImage3, numRuns, 3, "image3_flipped" + label + ".png");
         System.gc();
+        System.out.print("--------------------------------------------");
     }
     
 }
